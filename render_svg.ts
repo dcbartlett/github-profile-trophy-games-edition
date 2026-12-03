@@ -8,7 +8,7 @@ export async function generateTrophy(
   if (!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) {
     throw new Error("A valid GitHub username is required");
   }
-  const url = new URL(apiUrl || "http://localhost/");
+  const url = new URL(apiUrl || "http://localhosta:8080/");
   url.searchParams.set("username", username);
   url.searchParams.set("theme", theme);
   let response: Response;

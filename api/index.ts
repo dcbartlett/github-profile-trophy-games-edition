@@ -138,11 +138,15 @@ async function app(req: Request): Promise<Response> {
     LIMITS.MIN_ROW,
     LIMITS.MAX_ROW,
   );
+  console.log(`row: ${row}`);
   const column = resolveColumn(
     params.getNumberValue("column", CONSTANTS.DEFAULT_MAX_COLUMN),
   );
+  console.log(`column: ${column}`);
   const iconTheme = params.get("theme")?.trim() || "lol";
+  console.log(`iconTheme: ${iconTheme}`);
   const theme = DEFAULT_THEME;
+  console.log(`theme: ${theme}`);
   const marginWidth = clampInteger(
     params.getNumberValue(
       "margin-w",
@@ -151,6 +155,7 @@ async function app(req: Request): Promise<Response> {
     LIMITS.MIN_MARGIN,
     LIMITS.MAX_MARGIN,
   );
+  console.log(`marginWidth: ${marginWidth}`);
   const marginHeight = clampInteger(
     params.getNumberValue(
       "margin-h",
@@ -159,18 +164,23 @@ async function app(req: Request): Promise<Response> {
     LIMITS.MIN_MARGIN,
     LIMITS.MAX_MARGIN,
   );
+  console.log(`marginHeight: ${marginHeight}`);
   const noBackground = params.getBooleanValue(
     "no-bg",
     CONSTANTS.DEFAULT_NO_BACKGROUND,
   );
+  console.log(`noBackground: ${noBackground}`);
   const noFrame = params.getBooleanValue(
     "no-frame",
     CONSTANTS.DEFAULT_NO_FRAME,
   );
+  console.log(`noFrame: ${noFrame}`);
   const titles = parseListQueryValues(params, "title");
+  console.log(`titles: ${titles}`);
   const ranks = parseListQueryValues(params, "rank");
-
+  console.log(`ranks: ${ranks}`);
   const userInfo = await client.requestUserInfo(configuredUsername);
+  console.log(`userInfo: ${userInfo}`);
   if (userInfo instanceof ServiceError) {
     return new Response(
       ErrorPage({ error: userInfo }).render(),

@@ -12,7 +12,6 @@ export async function generateTrophy(
   url.searchParams.set("username", username);
   url.searchParams.set("theme", theme);
   let response: Response;
-  console.log(url);
   if (apiUrl) {
     response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
   } else {

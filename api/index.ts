@@ -98,7 +98,6 @@ const htmlResponse = (status: number, html: string): Response => {
 };
 
 async function app(req: Request): Promise<Response> {
-  console.log(req);
   if (req.method !== "GET") {
     return htmlResponse(405, "<h2>Method Not Allowed.</h2><p>Use GET.</p>");
   }
@@ -132,21 +131,16 @@ async function app(req: Request): Promise<Response> {
       `<h2>Forbidden</h2><p>This deployment is locked to @${configuredUsername}.</p>`,
     );
   }
-  console.log(`processing request`);
   const row = clampInteger(
     params.getNumberValue("row", CONSTANTS.DEFAULT_MAX_ROW),
     LIMITS.MIN_ROW,
     LIMITS.MAX_ROW,
   );
-  console.log(`row: ${row}`);
   const column = resolveColumn(
     params.getNumberValue("column", CONSTANTS.DEFAULT_MAX_COLUMN),
   );
-  console.log(`column: ${column}`);
   const iconTheme = params.get("theme")?.trim() || "lol";
-  console.log(`iconTheme: ${iconTheme}`);
   const theme = DEFAULT_THEME;
-  console.log(`theme: ${theme}`);
   const marginWidth = clampInteger(
     params.getNumberValue(
       "margin-w",
@@ -155,7 +149,6 @@ async function app(req: Request): Promise<Response> {
     LIMITS.MIN_MARGIN,
     LIMITS.MAX_MARGIN,
   );
-  console.log(`marginWidth: ${marginWidth}`);
   const marginHeight = clampInteger(
     params.getNumberValue(
       "margin-h",
@@ -164,23 +157,17 @@ async function app(req: Request): Promise<Response> {
     LIMITS.MIN_MARGIN,
     LIMITS.MAX_MARGIN,
   );
-  console.log(`marginHeight: ${marginHeight}`);
   const noBackground = params.getBooleanValue(
     "no-bg",
     CONSTANTS.DEFAULT_NO_BACKGROUND,
   );
-  console.log(`noBackground: ${noBackground}`);
   const noFrame = params.getBooleanValue(
     "no-frame",
     CONSTANTS.DEFAULT_NO_FRAME,
   );
-  console.log(`noFrame: ${noFrame}`);
   const titles = parseListQueryValues(params, "title");
-  console.log(`titles: ${titles}`);
   const ranks = parseListQueryValues(params, "rank");
-  console.log(`ranks: ${ranks}`);
   const userInfo = await client.requestUserInfo(configuredUsername);
-  console.log(`userInfo: ${userInfo}`);
   if (userInfo instanceof ServiceError) {
     return new Response(
       ErrorPage({ error: userInfo }).render(),
@@ -193,7 +180,6 @@ async function app(req: Request): Promise<Response> {
       },
     );
   }
-  console.log(`preparing response`);
   // Success Response
   return new Response(
     new Card(

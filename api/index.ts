@@ -132,7 +132,7 @@ async function app(req: Request): Promise<Response> {
       `<h2>Forbidden</h2><p>This deployment is locked to @${configuredUsername}.</p>`,
     );
   }
-
+  console.log(`processing request`);
   const row = clampInteger(
     params.getNumberValue("row", CONSTANTS.DEFAULT_MAX_ROW),
     LIMITS.MIN_ROW,
@@ -183,7 +183,7 @@ async function app(req: Request): Promise<Response> {
       },
     );
   }
-
+  console.log(`preparing response`);
   // Success Response
   return new Response(
     new Card(

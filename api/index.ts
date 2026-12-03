@@ -98,6 +98,7 @@ const htmlResponse = (status: number, html: string): Response => {
 };
 
 async function app(req: Request): Promise<Response> {
+  console.log(req);
   if (req.method !== "GET") {
     return htmlResponse(405, "<h2>Method Not Allowed.</h2><p>Use GET.</p>");
   }

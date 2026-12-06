@@ -34,11 +34,12 @@ function handleError(
     .map((error) => error.message ?? "")
     .filter((message) => message.length > 0);
   const allMessages = [...errorMessages, responseData?.message ?? ""];
-  const isRateLimitExceeded = arrayErrors.some((error) =>
-    (error.type ?? "").includes(EServiceKindError.RATE_LIMIT)
-  ) || allMessages.some((message) =>
-    message.toLowerCase().includes("rate limit")
-  );
+  const isRateLimitExceeded =
+    arrayErrors.some((error) =>
+      (error.type ?? "").includes(EServiceKindError.RATE_LIMIT)
+    ) || allMessages.some((message) =>
+      message.toLowerCase().includes("rate limit")
+    );
 
   if (isRateLimitExceeded) {
     return new ServiceError(
@@ -47,9 +48,10 @@ function handleError(
     );
   }
 
-  const isNotFound = arrayErrors.some((error) =>
-    (error.type ?? "").includes(EServiceKindError.NOT_FOUND)
-  ) || (responseData?.data?.user === null && arrayErrors.length === 0);
+  const isNotFound =
+    arrayErrors.some((error) =>
+      (error.type ?? "").includes(EServiceKindError.NOT_FOUND)
+    ) || (responseData?.data?.user === null && arrayErrors.length === 0);
   if (isNotFound) {
     return new ServiceError("Not found", EServiceKindError.NOT_FOUND);
   }

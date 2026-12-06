@@ -48,8 +48,7 @@ Deno.test("GraphQL errors preserve their details and are not reported as not fou
           message: "Field `issues` requires a first or last argument",
         }],
       },
-    })
-  );
+    }));
 
   try {
     let result: unknown;

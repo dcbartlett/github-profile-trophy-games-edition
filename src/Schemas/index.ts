@@ -20,10 +20,10 @@ export const queryUserActivity = `
 export const queryUserIssue = `
   query userInfo($username: String!) {
     user(login: $username) {
-      openIssues: issues(states: OPEN) {
+      openIssues: issues(first: 1, states: OPEN) {
         totalCount
       }
-      closedIssues: issues(states: CLOSED) {
+      closedIssues: issues(first: 1, states: CLOSED) {
         totalCount
       }
     }
@@ -77,10 +77,10 @@ export const queryUserAll = `
       followers(first: 1) {
         totalCount
       }
-      openIssues: issues(states: OPEN) {
+      openIssues: issues(first: 1, states: OPEN) {
         totalCount
       }
-      closedIssues: issues(states: CLOSED) {
+      closedIssues: issues(first: 1, states: CLOSED) {
         totalCount
       }
       pullRequests(first: 1) {

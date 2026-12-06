@@ -96,9 +96,16 @@ export class GithubApiService extends GithubRepository {
         page = next.repositories.pageInfo;
       }
       return UserInfo.fromCombined(result);
-    } catch {
-      Logger.error(`Error fetching user info for username: ${username}`);
-      return new ServiceError("Not found", EServiceKindError.NOT_FOUND);
+    } catch (error: unknown) {
+      Logger.error(
+        `Error fetching user info for username ${username}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      return new ServiceError(
+        "Unable to fetch GitHub user information",
+        EServiceKindError.UPSTREAM_ERROR,
+      );
     }
   }
 
@@ -124,12 +131,28 @@ export class GithubApiService extends GithubRepository {
         Logger.error(error.cause.message);
         return error.cause;
       }
-      if (error instanceof Error && error.cause) {
-        Logger.error(JSON.stringify(error.cause, null, 2));
+      const cause = error instanceof Error ? error.cause : undefined;
+      let details: string;
+      if (cause instanceof Error) {
+        details = cause.message;
+      } else if (cause !== undefined) {
+        details = JSON.stringify(cause, null, 2) ?? String(cause);
+      } else if (error instanceof Error) {
+        details = error.message;
       } else {
-        Logger.error(error);
+        details = String(error);
       }
-      return new ServiceError("not found", EServiceKindError.NOT_FOUND);
+      Logger.error(details);
+      if (details.toLowerCase().includes("rate limit")) {
+        return new ServiceError(
+          "Rate limit exceeded",
+          EServiceKindError.RATE_LIMIT,
+        );
+      }
+      return new ServiceError(
+        "Unable to fetch data from GitHub",
+        EServiceKindError.UPSTREAM_ERROR,
+      );
     }
   }
 }

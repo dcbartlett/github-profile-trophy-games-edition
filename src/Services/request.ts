@@ -1,7 +1,6 @@
 import { soxa } from "../../deps.ts";
 import {
   EServiceKindError,
-  GithubError,
   QueryDefaultResponse,
   ServiceError,
 } from "../Types/index.ts";
@@ -11,17 +10,16 @@ export async function requestGithubData<T = unknown>(
   variables: { [key: string]: string },
   token = "",
 ) {
-  const response = await soxa.post("", {}, {
-    data: { query, variables },
+  const response = await soxa.post("", { query, variables }, {
     headers: {
-      Authorization: `bearer ${token}`,
+      Authorization: `Bearer ${token}`,
     },
-  }) as QueryDefaultResponse<{ user: T }>;
+  }) as { data: QueryDefaultResponse<{ user?: T | null }> };
   const responseData = response.data;
 
   if (responseData?.errors?.length) throw handleError(responseData);
 
-  if (responseData?.data?.user) {
+  if (responseData?.data?.user != null) {
     return responseData.data.user;
   }
 
@@ -29,27 +27,18 @@ export async function requestGithubData<T = unknown>(
 }
 
 function handleError(
-  responseData: {
-    data?: unknown;
-    errors?: GithubError[];
-    message?: string;
-    documentation_url?: string;
-  },
+  responseData: QueryDefaultResponse<{ user?: unknown }>,
 ): ServiceError {
-  let isRateLimitExceeded = false;
   const arrayErrors = responseData?.errors || [];
-
-  if (Array.isArray(arrayErrors) && arrayErrors.length > 0) {
-    isRateLimitExceeded = arrayErrors.some((error) =>
-      (error.type ?? "").includes(EServiceKindError.RATE_LIMIT)
-    );
-  }
-
-  if (responseData?.message) {
-    isRateLimitExceeded = responseData.message.toLowerCase().includes(
-      "rate limit",
-    );
-  }
+  const errorMessages = arrayErrors
+    .map((error) => error.message ?? "")
+    .filter((message) => message.length > 0);
+  const allMessages = [...errorMessages, responseData?.message ?? ""];
+  const isRateLimitExceeded = arrayErrors.some((error) =>
+    (error.type ?? "").includes(EServiceKindError.RATE_LIMIT)
+  ) || allMessages.some((message) =>
+    message.toLowerCase().includes("rate limit")
+  );
 
   if (isRateLimitExceeded) {
     return new ServiceError(
@@ -58,8 +47,16 @@ function handleError(
     );
   }
 
+  const isNotFound = arrayErrors.some((error) =>
+    (error.type ?? "").includes(EServiceKindError.NOT_FOUND)
+  ) || (responseData?.data?.user === null && arrayErrors.length === 0);
+  if (isNotFound) {
+    return new ServiceError("Not found", EServiceKindError.NOT_FOUND);
+  }
+
+  const message = allMessages.filter((value) => value.length > 0).join("; ");
   return new ServiceError(
-    "unknown error",
-    EServiceKindError.NOT_FOUND,
+    message || "GitHub returned an unsuccessful GraphQL response",
+    EServiceKindError.UPSTREAM_ERROR,
   );
 }

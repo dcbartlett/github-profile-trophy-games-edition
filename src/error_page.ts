@@ -124,6 +124,11 @@ export class Error419 extends BaseError {
   override readonly message = "Rate Limit Exceeded";
 }
 
+export class Error502 extends BaseError {
+  override readonly status = 502;
+  override readonly message = "Bad Gateway";
+}
+
 export class Error404 extends BaseError {
   override readonly status = 404;
   override readonly message = "Not Found";
